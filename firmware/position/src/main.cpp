@@ -479,6 +479,12 @@ void pollAndPublish() {
     percentOpen = percentOpen < 0 ? 0 : (percentOpen > 100 ? 100 : percentOpen);
   }
 
+  // Bench-testing aid: printed every poll regardless of MQTT/WiFi state, so
+  // you can watch the raw reading live over USB before the device is even on
+  // a network — e.g. `pio device monitor -p COM6 -b 115200`.
+  Serial.printf("[as5600] rawAngle=%d cumulativeTicks=%ld percentOpen=%d magnetOk=%s\n",
+                rawAngle, static_cast<long>(cumulativeTicks), percentOpen, magnetOk ? "yes" : "no");
+
   if (!mqttConnected) {
     return;
   }
