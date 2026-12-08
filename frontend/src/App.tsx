@@ -1,3 +1,4 @@
+import { MovedBanner } from "@/components/MovedBanner";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -10,13 +11,16 @@ export function App() {
   const isMobile = useIsMobile();
   const { isAuthenticated, username, login, logout } = useAuth();
 
-  if (!isAuthenticated) {
-    return <LoginPage onLogin={login} />;
-  }
-
-  return isMobile ? (
-    <MobileDashboardPage username={username} onLogout={logout} />
-  ) : (
-    <DashboardPage username={username} onLogout={logout} />
+  return (
+    <>
+      <MovedBanner />
+      {!isAuthenticated ? (
+        <LoginPage onLogin={login} />
+      ) : isMobile ? (
+        <MobileDashboardPage username={username} onLogout={logout} />
+      ) : (
+        <DashboardPage username={username} onLogout={logout} />
+      )}
+    </>
   );
 }
