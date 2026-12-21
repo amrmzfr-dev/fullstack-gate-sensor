@@ -25,6 +25,7 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "gate-sensor";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "gate-sensor";
 
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<IHubHandoffService, HubHandoffService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

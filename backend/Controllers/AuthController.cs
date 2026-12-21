@@ -12,7 +12,8 @@ namespace GateSensor.Api.Controllers;
 [Route("api/auth")]
 public class AuthController(
     AppDbContext dbContext,
-    IJwtTokenService jwtTokenService) : ControllerBase
+    IJwtTokenService jwtTokenService,
+    IHubHandoffService hubHandoffService) : ControllerBase
 {
     private static readonly PasswordHasher<User> PasswordHasher = new();
 
@@ -53,7 +54,25 @@ public class AuthController(
         return Ok(new MeResponse(username ?? string.Empty));
     }
 
+    // A link that signs the current user straight into the office hub app,
+    // where the gate now lives. Valid for one minute, one use.
+    [HttpPost("handoff")]
+    public ActionResult<HandoffResponse> Handoff()
+    {
+        var username = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.UniqueName)?.Value;
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            return Unauthorized();
+        }
+
+        var url = hubHandoffService.CreateLink(username);
+        return url is null
+            ? StatusCode(StatusCodes.Status503ServiceUnavailable, "Moving to the office hub app is not set up.")
+            : Ok(new HandoffResponse(url));
+    }
+
     public sealed record LoginRequest(string Username, string Password);
     public sealed record LoginResponse(string Token, string Username);
     public sealed record MeResponse(string Username);
+    public sealed record HandoffResponse(string Url);
 }
