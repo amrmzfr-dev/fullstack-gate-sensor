@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { GK_ACCENT, GK_INK, GK_MONO, GK_SANS } from "@/lib/gatekeepTheme";
 
 // The controller is a dry relay with no position feedback: each press just
@@ -29,11 +29,12 @@ interface GatePressButtonProps {
   // gate control has moved to another app.
   disabled?: boolean;
   disabledMessage?: string;
-  // When set, the message under the turned-off button becomes a link here.
-  disabledHref?: string;
+  // When set, the message under the turned-off button is wrapped in this
+  // (e.g. a link to the app that replaced this one).
+  wrapDisabledMessage?: (message: string) => ReactNode;
 }
 
-export function GatePressButton({ pulsing, onPress, disabled = false, disabledMessage, disabledHref }: GatePressButtonProps) {
+export function GatePressButton({ pulsing, onPress, disabled = false, disabledMessage, wrapDisabledMessage }: GatePressButtonProps) {
   const [lastPressAt, setLastPressAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [pressed, setPressed] = useState(false);
@@ -353,16 +354,7 @@ export function GatePressButton({ pulsing, onPress, disabled = false, disabledMe
           textAlign: "center", maxWidth: 290, height: 28, overflow: "hidden",
         }}
       >
-        {disabled && disabledHref ? (
-          <a
-            href={disabledHref}
-            style={{ color: GK_ACCENT, textDecoration: "underline", textUnderlineOffset: 3 }}
-          >
-            {footer}
-          </a>
-        ) : (
-          footer
-        )}
+        {disabled && wrapDisabledMessage ? wrapDisabledMessage(footer) : footer}
       </span>
     </div>
   );

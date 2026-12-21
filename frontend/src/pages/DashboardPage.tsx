@@ -12,7 +12,6 @@ import {
 
 import { ReceiverSettings, TransmitterSettings } from "@/components/DeviceSettingsPanel";
 import { FirmwarePanel } from "@/components/FirmwarePanel";
-import { GATE_MOVED_MESSAGE } from "@/components/MovedBanner";
 import { Button } from "@/components/ui/button";
 import { useDeviceConfig } from "@/hooks/useDeviceConfig";
 import { useGateMonitor } from "@/hooks/useGateMonitor";
@@ -512,7 +511,7 @@ export function DashboardPage({ username, onLogout }: DashboardPageProps) {
                 Disabled
               </span>
               <span className="text-xs opacity-70">
-                {GATE_MOVED_MESSAGE}
+                Turned off here. Use the bar at the top to open the gate in the new app.
               </span>
             </PressCard>
           </div>

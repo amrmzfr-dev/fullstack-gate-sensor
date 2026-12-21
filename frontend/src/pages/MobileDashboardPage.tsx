@@ -7,7 +7,7 @@ import {
 } from "@/components/DeviceSettingsPanel";
 import { FirmwarePanel } from "@/components/FirmwarePanel";
 import { GatePressButton } from "@/components/GatePressButton";
-import { GATE_MOVED_MESSAGE, NEW_APP_URL } from "@/components/MovedBanner";
+import { GATE_MOVED_MESSAGE, NewAppLink } from "@/components/MovedBanner";
 import { useDeviceConfig } from "@/hooks/useDeviceConfig";
 import { useGateMonitor } from "@/hooks/useGateMonitor";
 import { useHoldToConfirm } from "@/hooks/useHoldToConfirm";
@@ -580,7 +580,14 @@ export function MobileDashboardPage({ username, onLogout }: MobileDashboardPageP
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "4px 0", marginTop: 10 }}>
-          <GatePressButton pulsing={sendingSignal} onPress={handleGatePress} disabled disabledMessage={GATE_MOVED_MESSAGE} disabledHref={NEW_APP_URL} />
+          <GatePressButton pulsing={sendingSignal} onPress={handleGatePress} disabled
+            disabledMessage={GATE_MOVED_MESSAGE}
+            wrapDisabledMessage={(message) => (
+              <NewAppLink style={{ color: GK_ACCENT, textDecoration: "underline", textUnderlineOffset: 3 }}>
+                {message}
+              </NewAppLink>
+            )}
+          />
           {/* Fixed-height slot (not conditionally rendered) so the buzzer
               card below never shifts when this message appears/disappears. */}
           <div style={{ height: 14, display: "flex", alignItems: "center" }}>
