@@ -25,9 +25,13 @@ const RELOCK_AFTER_PRESS_MS = 15_000;
 interface GatePressButtonProps {
   pulsing: boolean;
   onPress: () => void | Promise<void>;
+  // Greys the whole control out and locks the glass cover shut, e.g. once
+  // gate control has moved to another app.
+  disabled?: boolean;
+  disabledMessage?: string;
 }
 
-export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
+export function GatePressButton({ pulsing, onPress, disabled = false, disabledMessage }: GatePressButtonProps) {
   const [lastPressAt, setLastPressAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [pressed, setPressed] = useState(false);
@@ -78,6 +82,7 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
   const onCoverPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    if (disabled) return;
     startX.current = e.clientX;
     baseX.current = coverOpen ? COVER_OPEN_X : 0;
     setDragX(baseX.current);
@@ -116,7 +121,7 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
   };
 
   const handleClick = () => {
-    if (!coverOpen || pulsing) return;
+    if (disabled || !coverOpen || pulsing) return;
     const pressedAt = Date.now();
     setLastPressAt(pressedAt);
     setNow(pressedAt);
@@ -136,9 +141,11 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
     ? "inset 0 10px 20px rgba(0,0,0,.6)"
     : "0 22px 22px rgba(0,0,0,.45)";
 
-  const sub = pulsing ? "Sending…" : !coverOpen ? "Covered" : "Open · Stop · Close";
+  const sub = disabled ? "Disabled" : pulsing ? "Sending…" : !coverOpen ? "Covered" : "Open · Stop · Close";
 
-  const footer = !coverOpen
+  const footer = disabled
+    ? (disabledMessage ?? "This button is turned off")
+    : !coverOpen
     ? "Safety cover closed · slide the glass to arm the button"
     : lastPressAt === null
       ? "Opens, stops, or closes the gate — there's no position sensor, so it depends on where the gate already is"
@@ -147,8 +154,11 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div
+        aria-disabled={disabled}
         style={{
           position: "relative",
+          filter: disabled ? "grayscale(1)" : undefined,
+          opacity: disabled ? 0.45 : 1,
           width: 314,
           height: 186,
           display: "flex",
@@ -192,11 +202,11 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
           onPointerUp={() => setPressed(false)}
           onPointerLeave={() => setPressed(false)}
           onPointerCancel={() => setPressed(false)}
-          disabled={pulsing}
+          disabled={disabled || pulsing}
           style={{
             position: "relative", width: 154, height: 154, borderRadius: 99, border: "none",
             background: GK_ACCENT, display: "flex", flexDirection: "column", alignItems: "center",
-            justifyContent: "center", gap: 5, cursor: "pointer", userSelect: "none", boxShadow: capShadow,
+            justifyContent: "center", gap: 5, cursor: disabled ? "not-allowed" : "pointer", userSelect: "none", boxShadow: capShadow,
             transform: pressed ? "translateY(7px)" : "translateY(-8px)",
             transition: "background .12s, box-shadow .12s, transform .12s",
           }}
@@ -240,12 +250,13 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
         >
           <div
             role="button"
-            tabIndex={0}
+            tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled}
             aria-label={coverOpen ? "Slide the safety cover back closed" : "Slide open the safety cover to arm the gate button"}
             aria-pressed={coverOpen}
             onPointerDown={onCoverPointerDown}
             onKeyDown={(e) => {
-              if (e.key !== "Enter" && e.key !== " ") return;
+              if (disabled || (e.key !== "Enter" && e.key !== " ")) return;
               e.preventDefault();
               if (coverOpen) {
                 clearRelockTimer();
@@ -260,7 +271,7 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
               // Same size/start position the glass has always had — only the
               // clipping box around it got wider, not the glass itself.
               position: "absolute", left: 0, top: 0, width: COVER_W, height: COVER_H,
-              cursor: "grab", touchAction: "none", userSelect: "none", outline: "none",
+              cursor: disabled ? "not-allowed" : "grab", touchAction: "none", userSelect: "none", outline: "none",
               pointerEvents: "auto",
               transform: `translateX(${dragging ? dragX : coverOpen ? COVER_OPEN_X : 0}px)`,
               transition: dragging ? "none" : "transform .34s cubic-bezier(.3,.9,.3,1)",
@@ -314,7 +325,7 @@ export function GatePressButton({ pulsing, onPress }: GatePressButtonProps) {
                     textTransform: "uppercase", whiteSpace: "nowrap",
                   }}
                 >
-                  Slide cover
+                  {disabled ? "Locked" : "Slide cover"}
                 </span>
                 <span style={{ fontSize: 13, lineHeight: 1, color: "rgba(255,255,255,.92)" }}>›››</span>
               </div>

@@ -12,6 +12,7 @@ import {
 
 import { ReceiverSettings, TransmitterSettings } from "@/components/DeviceSettingsPanel";
 import { FirmwarePanel } from "@/components/FirmwarePanel";
+import { GATE_MOVED_MESSAGE } from "@/components/MovedBanner";
 import { Button } from "@/components/ui/button";
 import { useDeviceConfig } from "@/hooks/useDeviceConfig";
 import { useGateMonitor } from "@/hooks/useGateMonitor";
@@ -331,14 +332,10 @@ export function DashboardPage({ username, onLogout }: DashboardPageProps) {
     saveTransmitter,
     acknowledge,
     testBuzzer,
-    pulseGate,
-    pulsingGate,
   } = useDeviceConfig();
 
   const [ackMessage, setAckMessage] = useState<string | null>(null);
-  const [gateMessage, setGateMessage] = useState<string | null>(null);
   const [ackPressed, setAckPressed] = useState(false);
-  const [gatePressed, setGatePressed] = useState(false);
   const [tab, setTab] = useState<Tab>("control");
   const [logError, setLogError] = useState<string | null>(null);
   const [confirmEvent, setConfirmEvent] = useState<GateControlEventRecord | null>(null);
@@ -364,16 +361,6 @@ export function DashboardPage({ username, onLogout }: DashboardPageProps) {
     } finally {
       setDeleting(false);
     }
-  };
-
-  const handleGatePress = async () => {
-    try {
-      await pulseGate();
-      setGateMessage("Signal sent to the gate");
-    } catch {
-      setGateMessage("Couldn't reach the gate controller");
-    }
-    window.setTimeout(() => setGateMessage(null), 4000);
   };
 
   const alertActive = status?.alertActive ?? false;
@@ -508,28 +495,24 @@ export function DashboardPage({ username, onLogout }: DashboardPageProps) {
               </span>
             </PressCard>
 
+            {/* Gate control has moved to the door app; this button stays visible
+                but turned off so people switch over. */}
             <PressCard
-              pressed={gatePressed}
-              baseColor="color-mix(in oklab, var(--primary), black 22%)"
-              disabled={pulsingGate}
-              onClick={() => {
-                void handleGatePress();
-              }}
-              onPointerDown={() => setGatePressed(true)}
-              onPointerUp={() => setGatePressed(false)}
-              onPointerLeave={() => setGatePressed(false)}
-              onPointerCancel={() => setGatePressed(false)}
-              className="flex min-h-[150px] flex-col items-start justify-center gap-1.5 rounded-[22px] bg-primary p-5 text-left text-primary-foreground disabled:cursor-default disabled:opacity-60"
+              pressed={false}
+              baseColor="color-mix(in oklab, var(--muted-foreground), black 22%)"
+              disabled
+              aria-disabled
+              className="flex min-h-[150px] flex-col items-start justify-center gap-1.5 rounded-[22px] bg-muted p-5 text-left text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
             >
               <div className="flex w-full items-center justify-between">
                 <span className="font-mono text-[10px] font-medium tracking-[.14em] uppercase opacity-70">Gate control</span>
-                {pulsingGate ? <Loader2 className="size-4 animate-spin" /> : <DoorOpen className="size-4" />}
+                <DoorOpen className="size-4" />
               </div>
               <span className="text-xl font-extrabold tracking-tight uppercase">
-                {pulsingGate ? "Sending…" : "Open · Stop · Close"}
+                Disabled
               </span>
               <span className="text-xs opacity-70">
-                {gateMessage ?? "One press steps the gate — result depends on where it already is"}
+                {GATE_MOVED_MESSAGE}
               </span>
             </PressCard>
           </div>
