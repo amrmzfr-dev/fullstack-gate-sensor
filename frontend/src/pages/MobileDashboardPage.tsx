@@ -7,7 +7,7 @@ import {
 } from "@/components/DeviceSettingsPanel";
 import { FirmwarePanel } from "@/components/FirmwarePanel";
 import { GatePressButton } from "@/components/GatePressButton";
-import { GATE_MOVED_MESSAGE } from "@/components/MovedBanner";
+import { GATE_MOVED_MESSAGE, NEW_APP_URL } from "@/components/MovedBanner";
 import { useDeviceConfig } from "@/hooks/useDeviceConfig";
 import { useGateMonitor } from "@/hooks/useGateMonitor";
 import { useHoldToConfirm } from "@/hooks/useHoldToConfirm";
@@ -308,7 +308,7 @@ function DateFilterModal({
 const DOCK_CLEARANCE = "calc(96px + env(safe-area-inset-bottom))";
 
 const screenPad: React.CSSProperties = {
-  padding: `calc(env(safe-area-inset-top) + 22px) 22px ${DOCK_CLEARANCE}`,
+  padding: `calc(var(--page-safe-top, env(safe-area-inset-top)) + 22px) 22px ${DOCK_CLEARANCE}`,
   display: "flex",
   flexDirection: "column",
   gap: 11,
@@ -518,7 +518,7 @@ export function MobileDashboardPage({ username, onLogout }: MobileDashboardPageP
   const buzzerTextMain = alertActive || isSilenced ? GK_INK : "#fff";
 
   return (
-    <div style={{ height: "100dvh", background: GK_INK, display: "flex", flexDirection: "column", fontFamily: GK_SANS, overflow: "hidden", touchAction: "pan-y" }}>
+    <div style={{ height: "100%", background: GK_INK, display: "flex", flexDirection: "column", fontFamily: GK_SANS, overflow: "hidden", touchAction: "pan-y" }}>
       {/* Every tab stays mounted (hidden) so unsaved settings edits survive tab switches. */}
       <div style={{ ...screenPad, display: tab === "control" ? "flex" : "none", overflowY: "auto", overflowX: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -580,7 +580,7 @@ export function MobileDashboardPage({ username, onLogout }: MobileDashboardPageP
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "4px 0", marginTop: 10 }}>
-          <GatePressButton pulsing={sendingSignal} onPress={handleGatePress} disabled disabledMessage={GATE_MOVED_MESSAGE} />
+          <GatePressButton pulsing={sendingSignal} onPress={handleGatePress} disabled disabledMessage={GATE_MOVED_MESSAGE} disabledHref={NEW_APP_URL} />
           {/* Fixed-height slot (not conditionally rendered) so the buzzer
               card below never shifts when this message appears/disappears. */}
           <div style={{ height: 14, display: "flex", alignItems: "center" }}>

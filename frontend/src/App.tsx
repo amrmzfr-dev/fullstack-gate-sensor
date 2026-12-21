@@ -12,15 +12,21 @@ export function App() {
   const { isAuthenticated, username, login, logout } = useAuth();
 
   return (
-    <>
+    // On mobile the page itself can't scroll (html/body are fixed, see
+    // index.css), so the banner and the page share one screen-height column
+    // and the page fills whatever the banner leaves. has-top-banner tells the
+    // mobile page the banner already covers the notch area.
+    <div className="has-top-banner flex h-dvh flex-col md:block md:h-auto">
       <MovedBanner />
-      {!isAuthenticated ? (
-        <LoginPage onLogin={login} />
-      ) : isMobile ? (
-        <MobileDashboardPage username={username} onLogout={logout} />
-      ) : (
-        <DashboardPage username={username} onLogout={logout} />
-      )}
-    </>
+      <div className="min-h-0 flex-1 overflow-y-auto md:overflow-visible">
+        {!isAuthenticated ? (
+          <LoginPage onLogin={login} />
+        ) : isMobile ? (
+          <MobileDashboardPage username={username} onLogout={logout} />
+        ) : (
+          <DashboardPage username={username} onLogout={logout} />
+        )}
+      </div>
+    </div>
   );
 }
