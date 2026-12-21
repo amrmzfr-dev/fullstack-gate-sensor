@@ -69,7 +69,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <div
       style={{
-        minHeight: "100dvh", background: GK_INK, display: "flex", alignItems: "center",
+        minHeight: "100%", background: GK_INK, display: "flex", alignItems: "center",
         justifyContent: "center", padding: 24, fontFamily: GK_SANS, boxSizing: "border-box",
       }}
     >

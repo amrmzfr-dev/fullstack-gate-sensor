@@ -94,6 +94,12 @@
   }
 }
 
+/* While the "moved" banner sits on top it already pads for the notch, so
+   the mobile page shouldn't add that space again. */
+.has-top-banner {
+  --page-safe-top: 0px;
+}
+
 /* Hide scrollbars everywhere (still scrollable, just no visible track/thumb
    and no layout width reserved for one). */
 * {

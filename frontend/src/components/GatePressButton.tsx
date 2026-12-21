@@ -29,9 +29,11 @@ interface GatePressButtonProps {
   // gate control has moved to another app.
   disabled?: boolean;
   disabledMessage?: string;
+  // When set, the message under the turned-off button becomes a link here.
+  disabledHref?: string;
 }
 
-export function GatePressButton({ pulsing, onPress, disabled = false, disabledMessage }: GatePressButtonProps) {
+export function GatePressButton({ pulsing, onPress, disabled = false, disabledMessage, disabledHref }: GatePressButtonProps) {
   const [lastPressAt, setLastPressAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [pressed, setPressed] = useState(false);
@@ -351,7 +353,16 @@ export function GatePressButton({ pulsing, onPress, disabled = false, disabledMe
           textAlign: "center", maxWidth: 290, height: 28, overflow: "hidden",
         }}
       >
-        {footer}
+        {disabled && disabledHref ? (
+          <a
+            href={disabledHref}
+            style={{ color: GK_ACCENT, textDecoration: "underline", textUnderlineOffset: 3 }}
+          >
+            {footer}
+          </a>
+        ) : (
+          footer
+        )}
       </span>
     </div>
   );
